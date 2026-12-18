@@ -54,22 +54,22 @@ export default function Navbar() {
   return (
     <header className="w-full font-sans sticky top-0 z-50 bg-[#BC0202] shadow-md border-b border-[#990202]">
       {/* 2. Main Navbar */}
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 sm:h-24 lg:h-30">
+      <nav className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-3 xl:gap-5 h-20 sm:h-24 lg:h-28">
           {/* Logo */}
-          <Link href="/" className="flex items-center group">
+          <Link href="/" className="flex items-center group shrink-0">
             <Image
               src="/Logo/LOGO.NEW.GYANSHALA.png"
               alt="Gyanshala Foreign Language Academy"
               width={360}
               height={110}
-              className="h-14 sm:h-18 lg:h-22 xl:h-24 w-auto object-contain transition-transform group-hover:scale-102"
+              className="h-14 sm:h-16 lg:h-20 xl:h-22 w-auto object-contain transition-transform group-hover:scale-102"
               priority
             />
           </Link>
 
-          {/* Desktop Navigation Links (Reduced spacing) */}
-          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
+          {/* Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center lg:gap-1 xl:gap-1.5 2xl:gap-2">
             {dynamicNav ? (
               dynamicNav.map((item) => {
                 const hasSubs = item.children && item.children.length > 0;
@@ -78,7 +78,7 @@ export default function Navbar() {
                     <Link
                       key={item.id || item.label}
                       href={item.href}
-                      className="px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors"
+                      className="px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
                     >
                       {item.label}
                     </Link>
@@ -89,7 +89,7 @@ export default function Navbar() {
                   <div key={item.id || item.label} className="relative group">
                     <Link
                       href={item.href}
-                      className="flex items-center gap-1 px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors cursor-pointer"
+                      className="flex items-center gap-1 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>{item.label}</span>
                       <svg
@@ -122,7 +122,7 @@ export default function Navbar() {
               <>
                 <Link
                   href="/"
-                  className="px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors"
+                  className="px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
                 >
                   Home
                 </Link>
@@ -131,7 +131,7 @@ export default function Navbar() {
                 <div className="relative group">
                   <Link
                     href="/german"
-                    className="flex items-center gap-1 px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span>German Courses</span>
                     <svg
@@ -163,7 +163,7 @@ export default function Navbar() {
                 <div className="relative group">
                   <button
                     type="button"
-                    className="flex items-center gap-1 px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span>Germany Pathways</span>
                     <svg
@@ -195,7 +195,7 @@ export default function Navbar() {
                 <div className="relative group">
                   <button
                     type="button"
-                    className="flex items-center gap-1 px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span>All Languages</span>
                     <svg
@@ -226,15 +226,23 @@ export default function Navbar() {
                 {/* About Us */}
                 <Link
                   href="/about-us"
-                  className="px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors"
+                  className="px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
                 >
                   About Us
+                </Link>
+
+                {/* Blog */}
+                <Link
+                  href="/blog"
+                  className="px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  Blog
                 </Link>
 
                 {/* Contact Us */}
                 <Link
                   href="/contact-us"
-                  className="px-2.5 py-2 text-sm font-semibold text-white hover:text-white/80 rounded-md transition-colors"
+                  className="px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold text-white hover:text-white/90 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
                 >
                   Contact Us
                 </Link>
@@ -247,7 +255,7 @@ export default function Navbar() {
             {ctaConfig.is_active && (
               <Link
                 href={ctaConfig.href || "/enquiry"}
-                className="inline-flex items-center justify-center px-4 py-2 sm:px-6 sm:py-2.5 rounded-lg text-sm font-bold text-white bg-[#ECBB0C] hover:bg-[#d9ab0b] shadow-sm sm:shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 shrink-0"
+                className="inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-sm font-bold text-white bg-[#ECBB0C] hover:bg-[#d9ab0b] shadow-sm sm:shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 shrink-0 whitespace-nowrap"
               >
                 {ctaConfig.text || "Enquiry Now"}
               </Link>
@@ -488,6 +496,15 @@ export default function Navbar() {
                 className="block px-3 py-2.5 rounded-lg text-base font-medium text-white hover:bg-white/10 transition-colors"
               >
                 About Us
+              </Link>
+
+              {/* Blog */}
+              <Link
+                href="/blog"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2.5 rounded-lg text-base font-medium text-white hover:bg-white/10 transition-colors"
+              >
+                Blog
               </Link>
 
               {/* Contact Us */}

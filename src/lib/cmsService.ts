@@ -127,31 +127,67 @@ export async function getNavbarCMS() {
     items?: any[];
     cta?: any;
     migrated_contact_us_v2?: boolean;
+    migrated_blog_v1?: boolean;
   }>("cms_navbar");
 
   if (remote && Array.isArray(remote.items)) {
     const cta = remote.cta || { text: "Enquiry Now", href: "/enquiry", is_active: true };
+    let currentItems = remote.items;
+    let shouldSave = false;
 
     if (!remote.migrated_contact_us_v2) {
-      const hasContact = remote.items.some(
+      const hasContact = currentItems.some(
         (i) => i?.href === "/contact-us" || i?.href === "/contact"
       );
-      const hasLegacyFaq = remote.items.some(isLegacyFaqNavItem);
+      const hasLegacyFaq = currentItems.some(isLegacyFaqNavItem);
       if (!hasContact && hasLegacyFaq) {
-        const migratedItems = remote.items.map((i) =>
+        currentItems = currentItems.map((i) =>
           isLegacyFaqNavItem(i) ? { ...i, label: "Contact Us", href: "/contact-us" } : i
         );
-        await saveSiteSettingJson("cms_navbar", {
-          items: migratedItems,
-          cta,
-          migrated_contact_us_v2: true,
-        });
-        return { items: migratedItems, cta };
+        shouldSave = true;
       }
     }
 
+    if (!remote.migrated_blog_v1) {
+      const hasBlog = currentItems.some(
+        (i) => String(i?.href || "").trim().toLowerCase() === "/blog"
+      );
+      if (!hasBlog) {
+        const blogItem = {
+          id: "nav-blog",
+          label: "Blog",
+          href: "/blog",
+          order_index: currentItems.length + 1,
+          is_active: true,
+        };
+        const contactIdx = currentItems.findIndex(
+          (i) => i?.href === "/contact-us" || i?.href === "/contact"
+        );
+        const nextItems = [...currentItems];
+        if (contactIdx !== -1) {
+          nextItems.splice(contactIdx, 0, blogItem);
+        } else {
+          nextItems.push(blogItem);
+        }
+        currentItems = nextItems.map((item, idx) => ({
+          ...item,
+          order_index: idx + 1,
+        }));
+        shouldSave = true;
+      }
+    }
+
+    if (shouldSave || !remote.migrated_blog_v1 || !remote.migrated_contact_us_v2) {
+      await saveSiteSettingJson("cms_navbar", {
+        items: currentItems,
+        cta,
+        migrated_contact_us_v2: true,
+        migrated_blog_v1: true,
+      });
+    }
+
     return {
-      items: remote.items,
+      items: currentItems,
       cta,
     };
   }
@@ -173,7 +209,7 @@ export async function updateNavbarCMS(items: any[], cta?: any) {
       data.navbar = items;
       if (nextCta) data.navbar_cta = nextCta;
     },
-    { items, cta: nextCta, migrated_contact_us_v2: true }
+    { items, cta: nextCta, migrated_contact_us_v2: true, migrated_blog_v1: true }
   );
 
   if (!saved.ok) {

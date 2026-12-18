@@ -27,6 +27,7 @@ import {
   Sparkles,
   ExternalLink,
   Camera,
+  PenSquare,
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -60,6 +61,7 @@ const websitePages = [
       { name: "Home", slug: "/" },
       { name: "About Us", slug: "/about-us" },
       { name: "Contact Us", slug: "/contact-us" },
+      { name: "Blog", slug: "/blog" },
       { name: "Photo Gallery", slug: "/gallery" },
       { name: "Course Enquiry & Free Demo", slug: "/enquiry" },
       { name: "Frequently Asked Questions (FAQ)", slug: "/faqs" },
@@ -193,8 +195,8 @@ export default function AdminLayoutClient({ children }: AdminLayoutProps) {
         {/* Scrollable Nav Sections: ONLY Dashboard + Exact Homepage Sections + Pages Menu */}
         <div className="overflow-y-auto flex-1 px-3 py-4 space-y-4 scrollbar-thin scrollbar-thumb-white/20">
           
-          {/* 1. DASHBOARD */}
-          <div>
+          {/* 1. DASHBOARD & BLOG */}
+          <div className="space-y-1">
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
@@ -207,6 +209,21 @@ export default function AdminLayoutClient({ children }: AdminLayoutProps) {
               <div className="flex items-center gap-3">
                 <LayoutDashboard size={18} className="shrink-0 stroke-[2]" />
                 <span>Dashboard</span>
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/blog"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                pathname.startsWith("/admin/blog")
+                  ? "bg-[#D8232A] text-white shadow-md shadow-red-950/20 translate-x-1"
+                  : "text-white/85 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <PenSquare size={18} className="shrink-0 stroke-[2]" />
+                <span>Blog &amp; Articles</span>
               </div>
             </Link>
           </div>
@@ -260,7 +277,7 @@ export default function AdminLayoutClient({ children }: AdminLayoutProps) {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="px-2 py-0.5 text-[10px] font-bold bg-white/20 rounded-full text-white">
-                  23 Pages
+                  24 Pages
                 </span>
                 {pagesMenuOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
               </div>

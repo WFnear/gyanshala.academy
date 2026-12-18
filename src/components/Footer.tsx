@@ -46,6 +46,7 @@ export default function Footer() {
 
   const quickLinks = [
     { label: "About Gyanshala", href: "/about-us" },
+    { label: "Blog", href: "/blog" },
     { label: "Photo Gallery", href: "/gallery" },
     { label: "Frequently Asked Questions", href: "/faqs" },
     { label: "Contact Us", href: "/contact-us" },

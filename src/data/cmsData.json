@@ -141,9 +141,16 @@
     },
     {
       "id": "nav-6",
+      "label": "Blog",
+      "href": "/blog",
+      "order_index": 6,
+      "is_active": true
+    },
+    {
+      "id": "nav-7",
       "label": "Contact Us",
       "href": "/contact-us",
-      "order_index": 6,
+      "order_index": 7,
       "is_active": true
     }
   ],
@@ -892,6 +899,14 @@
       "title": "Photo Gallery",
       "meta_title": "Photo Gallery | Gyanshala Foreign Language Academy Jaipur",
       "meta_description": "Campus life, classrooms, events and student moments at Gyanshala Foreign Language Academy.",
+      "is_published": true
+    },
+    {
+      "id": "page-24",
+      "slug": "/blog",
+      "title": "Blog",
+      "meta_title": "Blog | Gyanshala Foreign Language Academy Jaipur",
+      "meta_description": "Read articles, German language learning guides, study in Germany updates, and Ausbildung insights from Gyanshala Academy.",
       "is_published": true
     }
   ],
