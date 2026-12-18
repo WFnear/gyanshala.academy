@@ -6,6 +6,8 @@ import { ArrowLeft, Calendar, Clock, Tag, User } from "lucide-react";
 import { estimateReadingTimeMinutes, loadAllBlogs } from "@/lib/blogService";
 import BlogContentRenderer from "@/components/BlogContentRenderer";
 
+export const instant = false;
+
 interface BlogDetailPageProps {
   params: Promise<{ slug: string }>;
 }
