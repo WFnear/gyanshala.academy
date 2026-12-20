@@ -381,3 +381,24 @@ VALUES
 ('Updated FAQ item #1', 'FAQs CMS', 'Refreshed general academy details', 'Gyanshala Admin'),
 ('Synced Database', 'Database', 'Initial CMS schema synchronized successfully', 'System')
 ON CONFLICT DO NOTHING;
+
+-- -------------------------------------------------------------------------
+-- 17. STORAGE BUCKET FOR ADMIN IMAGE UPLOADS (Blog Covers, Gallery, Faculty)
+-- -------------------------------------------------------------------------
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'uploads',
+    'uploads',
+    true,
+    15728640,
+    ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/avif']
+)
+ON CONFLICT (id) DO UPDATE SET
+    public = true,
+    file_size_limit = 15728640,
+    allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/avif'];
+
+DROP POLICY IF EXISTS "Public read uploads bucket" ON storage.objects;
+CREATE POLICY "Public read uploads bucket"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'uploads');

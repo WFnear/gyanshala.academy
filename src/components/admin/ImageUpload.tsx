@@ -25,10 +25,23 @@ export default function ImageUpload({
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  async function parseJsonSafe(res: Response) {
+    const text = await res.text();
+    if (!text) return null;
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  }
+
   async function handleFile(file: File) {
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
+    const normalizedType =
+      file.type.toLowerCase() === "image/jpg" ? "image/jpeg" : file.type.toLowerCase();
+
+    if (!normalizedType.startsWith("image/")) {
       setError("Please select a valid image file (JPG, PNG, WebP, etc.).");
       return;
     }
@@ -42,6 +55,43 @@ export default function ImageUpload({
     setError(null);
 
     try {
+      // 1. Prefer direct signed upload to Supabase Storage (handles up to 15 MB
+      //    without hitting serverless request body limits like Vercel's 4.5 MB cap).
+      const signRes = await fetch("/api/admin/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "sign",
+          filename: file.name,
+          contentType: normalizedType,
+          size: file.size,
+        }),
+      });
+
+      const signData = await parseJsonSafe(signRes);
+      if (!signRes.ok || !signData?.success) {
+        throw new Error(signData?.message || "Failed to initialize image upload.");
+      }
+
+      if (signData.mode === "signed" && signData.signedUrl && signData.publicUrl) {
+        const putRes = await fetch(signData.signedUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": signData.contentType || normalizedType,
+            "x-upsert": "true",
+          },
+          body: file,
+        });
+
+        if (!putRes.ok) {
+          throw new Error(`Storage upload failed (HTTP ${putRes.status}). Please try again.`);
+        }
+
+        onChange(signData.publicUrl);
+        return;
+      }
+
+      // 2. Fallback to standard server multipart upload (local dev / non-Supabase)
       const formData = new FormData();
       formData.append("file", file);
 
@@ -50,9 +100,12 @@ export default function ImageUpload({
         body: formData,
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to upload image");
+      const data = await parseJsonSafe(res);
+      if (!res.ok || !data?.success) {
+        if (res.status === 413) {
+          throw new Error("Image is too large for server upload. Please choose a smaller file or enable Supabase Storage.");
+        }
+        throw new Error(data?.message || "Failed to upload image");
       }
 
       onChange(data.url);
