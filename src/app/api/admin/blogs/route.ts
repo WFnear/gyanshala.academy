@@ -80,6 +80,7 @@ export async function POST(request: Request) {
       excerpt: autoExcerpt,
       content,
       cover_image: String(body?.cover_image || "").trim(),
+      cover_image_alt: String(body?.cover_image_alt || "").trim() || undefined,
       category: String(body?.category || "General").trim() || "General",
       author: String(body?.author || "Gyanshala Academy").trim() || "Gyanshala Academy",
       tags: Array.isArray(body?.tags)
@@ -168,6 +169,10 @@ export async function PUT(request: Request) {
         body.cover_image !== undefined
           ? String(body.cover_image).trim()
           : existing.cover_image,
+      cover_image_alt:
+        body.cover_image_alt !== undefined
+          ? String(body.cover_image_alt).trim() || undefined
+          : existing.cover_image_alt,
       category:
         body.category !== undefined
           ? String(body.category).trim() || "General"

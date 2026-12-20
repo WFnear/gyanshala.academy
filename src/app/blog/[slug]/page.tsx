@@ -2,9 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowLeft, Calendar, Clock, Tag, User } from "lucide-react";
-import { estimateReadingTimeMinutes, loadAllBlogs } from "@/lib/blogService";
+import { ArrowLeft, Calendar, Tag, User } from "lucide-react";
+import { loadAllBlogs } from "@/lib/blogService";
+import { extractFaqItems, extractTableOfContents } from "@/lib/blogMarkdown";
 import BlogContentRenderer from "@/components/BlogContentRenderer";
+import BlogTableOfContents from "@/components/BlogTableOfContents";
+
+const SITE_URL = "https://gyanshala.in";
+
+function toAbsoluteUrl(urlOrPath?: string): string | undefined {
+  if (!urlOrPath) return undefined;
+  if (urlOrPath.startsWith("http://") || urlOrPath.startsWith("https://")) {
+    return urlOrPath;
+  }
+  return `${SITE_URL}${urlOrPath.startsWith("/") ? "" : "/"}${urlOrPath}`;
+}
 
 export const instant = false;
 
@@ -47,19 +59,47 @@ export async function generateMetadata({
     post.meta_description ||
     post.excerpt ||
     "Read this article on Gyanshala Foreign Language Academy Blog.";
+  const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
+  const ogImageUrl = toAbsoluteUrl(post.cover_image);
+  const imageAlt = post.cover_image_alt || post.title;
+  const publishedIso = post.published_at || post.created_at;
+  const modifiedIso = post.updated_at || publishedIso;
 
   return {
     title,
     description,
+    keywords: post.tags && post.tags.length > 0 ? post.tags : undefined,
     alternates: {
-      canonical: `https://gyanshala.in/blog/${post.slug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title,
       description,
-      url: `https://gyanshala.in/blog/${post.slug}`,
+      url: canonicalUrl,
+      siteName: "Gyanshala Academy",
+      locale: "en_IN",
       type: "article",
-      images: post.cover_image ? [{ url: post.cover_image }] : undefined,
+      publishedTime: publishedIso,
+      modifiedTime: modifiedIso,
+      section: post.category || undefined,
+      authors: [post.author || "Gyanshala Academy"],
+      tags: post.tags && post.tags.length > 0 ? post.tags : undefined,
+      images: ogImageUrl
+        ? [
+            {
+              url: ogImageUrl,
+              width: 1200,
+              height: 675,
+              alt: imageAlt,
+            },
+          ]
+        : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ogImageUrl ? [{ url: ogImageUrl, alt: imageAlt }] : undefined,
     },
   };
 }
@@ -98,13 +138,131 @@ async function BlogArticleContent({
     );
   }
 
-  const readTime = estimateReadingTimeMinutes(post.content);
+  const tocItems = extractTableOfContents(post.content);
+  const faqItems = extractFaqItems(post.content);
+  const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
+  const coverImageUrl = toAbsoluteUrl(post.cover_image);
+  const imageAlt = post.cover_image_alt || post.title;
+  const publishedIso = post.published_at || post.created_at;
+  const modifiedIso = post.updated_at || publishedIso;
+  const wordCount = (post.content || "").trim().split(/\s+/).filter(Boolean).length;
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalUrl,
+    },
+    headline: post.title,
+    description: post.meta_description || post.excerpt,
+    image: coverImageUrl ? [coverImageUrl] : undefined,
+    articleSection: post.category || undefined,
+    keywords: post.tags && post.tags.length > 0 ? post.tags.join(", ") : undefined,
+    wordCount,
+    inLanguage: "en-IN",
+    datePublished: publishedIso,
+    dateModified: modifiedIso,
+    author: {
+      "@type": "Organization",
+      name: post.author || "Gyanshala Foreign Language Academy",
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Gyanshala Foreign Language Academy",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/Logo/LOGO.NEW.GYANSHALA.png`,
+      },
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: SITE_URL,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Blog",
+        item: `${SITE_URL}/blog`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: post.title,
+        item: canonicalUrl,
+      },
+    ],
+  };
+
+  const faqJsonLd =
+    faqItems.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqItems.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        }
+      : null;
 
   return (
-    <article className="bg-[#F5EFE3] dark:bg-zinc-950 min-h-[70vh] pb-16 sm:pb-20">
+    <article className="bg-[#F5EFE3] dark:bg-zinc-950 min-h-[70vh] pb-24 sm:pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+
       {/* Top Breadcrumb & Title Header */}
       <div className="bg-zinc-950 text-white pt-10 pb-12 sm:pt-14 sm:pb-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-400 mb-4"
+          >
+            <Link href="/" className="hover:text-[#ECBB0C] transition">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/blog" className="hover:text-[#ECBB0C] transition">
+              Blog
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-zinc-200 truncate max-w-[240px] sm:max-w-md">
+              {post.category || "Article"}
+            </span>
+          </nav>
+
           <Link
             href="/blog"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-zinc-300 hover:text-[#ECBB0C] transition mb-6"
@@ -121,20 +279,16 @@ async function BlogArticleContent({
             )}
             <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-zinc-300">
               <Calendar className="w-4 h-4 text-[#ECBB0C]" />
-              {formatDate(post.published_at || post.created_at)}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-zinc-300">
-              <Clock className="w-4 h-4 text-[#ECBB0C]" />
-              {readTime} min read
+              <time dateTime={publishedIso}>{formatDate(publishedIso)}</time>
             </span>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-white leading-tight">
+          <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-normal text-white leading-[1.2] sm:leading-tight break-words">
             {post.title}
           </h1>
 
           {post.excerpt && (
-            <p className="mt-4 text-base sm:text-lg text-zinc-300 leading-relaxed max-w-3xl">
+            <p className="mt-3.5 sm:mt-4 text-[15px] sm:text-lg text-zinc-300 leading-relaxed max-w-3xl break-words">
               {post.excerpt}
             </p>
           )}
@@ -147,19 +301,23 @@ async function BlogArticleContent({
       </div>
 
       {/* Article Card */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8">
+      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 -mt-6 sm:-mt-8">
         <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 shadow-lg overflow-hidden">
           {post.cover_image && (
             <div className="relative w-full aspect-[16/9] bg-zinc-900 overflow-hidden">
               <img
                 src={post.cover_image}
-                alt={post.title}
+                alt={imageAlt}
+                width={1200}
+                height={675}
                 className="w-full h-full object-cover"
               />
             </div>
           )}
 
-          <div className="p-6 sm:p-10 lg:p-12">
+          <div className="p-4 sm:p-10 lg:p-12">
+            <BlogTableOfContents items={tocItems} />
+
             <BlogContentRenderer content={post.content} />
 
             {post.tags && post.tags.length > 0 && (
@@ -186,7 +344,7 @@ async function BlogArticleContent({
               </Link>
               <Link
                 href="/enquiry"
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#BC0202] hover:bg-[#990202] text-white text-sm font-bold transition shadow-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#BC0202] hover:bg-[#990202] text-white text-sm font-bold transition shadow-sm"
               >
                 Book a Free Demo Class
               </Link>

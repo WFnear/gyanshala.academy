@@ -10,6 +10,7 @@ export interface BlogPost {
   excerpt: string;
   content: string;
   cover_image: string;
+  cover_image_alt?: string;
   category: string;
   author: string;
   tags?: string[];
@@ -126,6 +127,15 @@ export function ensureUniqueSlug(
   }
   return `${base}-${counter}`;
 }
+
+export {
+  type TocItem,
+  type FaqItem,
+  stripInlineMarkdown,
+  slugifyHeading,
+  extractTableOfContents,
+  extractFaqItems,
+} from "@/lib/blogMarkdown";
 
 export function estimateReadingTimeMinutes(content: string): number {
   const words = (content || "").trim().split(/\s+/).filter(Boolean).length;

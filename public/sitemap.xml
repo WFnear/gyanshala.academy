@@ -115,6 +115,30 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://gyanshala.in/contact-us</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://gyanshala.in/gallery</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://gyanshala.in/blog</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gyanshala.in/blog/goethe-vs-telc-vs-osd-german-language-exam-india</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://gyanshala.in/privacy-policy</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>yearly</changefreq>

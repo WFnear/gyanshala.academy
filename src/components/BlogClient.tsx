@@ -2,16 +2,16 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Calendar, Clock, Loader2, Search, User } from "lucide-react";
+import { BookOpen, Loader2, Search } from "lucide-react";
 import { FadeInUp } from "@/components/ScrollReveal";
 import type { BlogPost } from "@/lib/blogService";
 
 function formatDate(dateStr?: string): string {
   if (!dateStr) return "";
   try {
-    return new Date(dateStr).toLocaleDateString("en-IN", {
+    return new Date(dateStr).toLocaleDateString("en-GB", {
       day: "numeric",
-      month: "short",
+      month: "long",
       year: "numeric",
     });
   } catch {
@@ -19,9 +19,22 @@ function formatDate(dateStr?: string): string {
   }
 }
 
-function getReadingTime(content: string): number {
-  const words = (content || "").trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200));
+function getCardPills(post: BlogPost): string[] {
+  const pills: string[] = [];
+  if (post.category) pills.push(post.category);
+  if (Array.isArray(post.tags)) {
+    for (const tag of post.tags) {
+      const trimmed = String(tag || "").trim();
+      if (
+        trimmed &&
+        !pills.some((p) => p.toLowerCase() === trimmed.toLowerCase())
+      ) {
+        pills.push(trimmed);
+      }
+      if (pills.length >= 2) break;
+    }
+  }
+  return pills;
 }
 
 export default function BlogClient() {
@@ -129,72 +142,80 @@ export default function BlogClient() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-                {filteredPosts.map((post) => (
-                  <Link
-                    key={post.id}
-                    href={`/blog/${post.slug}`}
-                    className="group flex flex-col bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 shadow-sm hover:shadow-xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
-                  >
-                    <div className="relative aspect-[16/10] bg-zinc-900 overflow-hidden">
-                      {post.cover_image ? (
-                        <img
-                          src={post.cover_image}
-                          alt={post.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-[#9B0A11] via-[#BC0202] to-zinc-900 flex items-center justify-center p-6 text-center">
-                          <span className="font-serif text-xl sm:text-2xl text-white/95 line-clamp-2">
-                            {post.title}
-                          </span>
-                        </div>
-                      )}
-                      {post.category && (
-                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold uppercase tracking-wider">
-                          {post.category}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400 font-medium mb-2.5">
-                          <span className="inline-flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-[#BC0202]" />
-                            {formatDate(post.published_at || post.created_at)}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-[#BC0202]" />
-                            {getReadingTime(post.content)} min read
-                          </span>
-                        </div>
-
-                        <h2 className="font-serif text-xl sm:text-[22px] font-normal text-zinc-900 dark:text-white group-hover:text-[#BC0202] transition-colors leading-snug line-clamp-2">
-                          {post.title}
-                        </h2>
-
-                        {post.excerpt && (
-                          <p className="mt-2.5 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-3 leading-relaxed">
-                            {post.excerpt}
-                          </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+                {filteredPosts.map((post) => {
+                  const pills = getCardPills(post);
+                  return (
+                    <Link
+                      key={post.id}
+                      href={`/blog/${post.slug}`}
+                      className="group flex flex-col h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC0202] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F5EFE3] dark:focus-visible:ring-offset-zinc-950"
+                    >
+                      {/* Clean Rounded Image (no overlay badge) */}
+                      <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-zinc-200 dark:bg-zinc-900">
+                        {post.cover_image ? (
+                          <img
+                            src={post.cover_image}
+                            alt={post.cover_image_alt || post.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-[#9B0A11] via-[#BC0202] to-zinc-900 flex items-center justify-center p-6 text-center">
+                            <span className="text-xl sm:text-2xl font-bold text-white/95 line-clamp-2 leading-snug">
+                              {post.title}
+                            </span>
+                          </div>
                         )}
                       </div>
 
-                      <div className="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs sm:text-sm">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-300">
-                          <User className="w-3.5 h-3.5 text-zinc-400" />
-                          {post.author || "Gyanshala Academy"}
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-bold text-[#BC0202] group-hover:translate-x-1 transition-transform">
-                          Read More
-                          <ArrowRight className="w-4 h-4" />
-                        </span>
+                      {/* Content Stack */}
+                      <div className="pt-5 flex flex-col flex-1">
+                        <h2 className="text-[22px] sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white group-hover:text-[#BC0202] transition-colors leading-[1.2] line-clamp-3">
+                          {post.title}
+                        </h2>
+
+                        <time
+                          dateTime={post.published_at || post.created_at}
+                          className="mt-3 block text-sm font-medium text-zinc-500 dark:text-zinc-400"
+                        >
+                          {formatDate(post.published_at || post.created_at)}
+                        </time>
+
+                        <div className="mt-2.5 flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+                          <img
+                            src="/favicon.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="w-5 h-5 rounded-full object-cover bg-white ring-1 ring-zinc-300 dark:ring-zinc-700 shrink-0"
+                          />
+                          <span className="truncate">
+                            By {post.author || "Gyanshala Academy"}
+                          </span>
+                        </div>
+
+                        {post.excerpt && (
+                          <p className="mt-3.5 text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed line-clamp-3">
+                            {post.excerpt}
+                          </p>
+                        )}
+
+                        {pills.length > 0 && (
+                          <div className="mt-auto pt-5 flex flex-wrap items-center gap-2">
+                            {pills.map((pill) => (
+                              <span
+                                key={pill}
+                                className="inline-flex items-center px-2.5 py-1 rounded-md border border-zinc-400 dark:border-zinc-500 text-zinc-900 dark:text-zinc-100 text-xs font-medium tracking-wide group-hover:border-[#BC0202]/70 transition-colors"
+                              >
+                                {pill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </>

@@ -1,8 +1,29 @@
 import type { MetadataRoute } from "next";
+import { cacheLife } from "next/cache";
+import { loadAllBlogs } from "@/lib/blogService";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+
   const baseUrl = "https://gyanshala.in";
   const now = new Date();
+  const { blogs } = await loadAllBlogs();
+  const publishedBlogs = blogs
+    .filter((b) => b.is_published && b.slug)
+    .map((b) => ({
+      url: `${baseUrl}/blog/${b.slug}`,
+      lastModified: new Date(b.updated_at || b.published_at || b.created_at),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+      images: b.cover_image
+        ? [
+            b.cover_image.startsWith("http")
+              ? b.cover_image
+              : `${baseUrl}${b.cover_image.startsWith("/") ? "" : "/"}${b.cover_image}`,
+          ]
+        : undefined,
+    }));
 
   return [
     {
@@ -149,5 +170,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.4,
     },
+    ...publishedBlogs,
   ];
 }
